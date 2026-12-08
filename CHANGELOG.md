@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The VICI socket is looked up at `/run/strongswan/charon.vici`, where Debian
+  puts it since strongSwan 6.2, then at `/run/charon.vici`. The README now opens
+  it with `charon.group` instead of a service drop-in.
+
 ## [0.1.0]
 
 ### Added

@@ -63,17 +63,29 @@ picked up again on its own.
 
 - A running **charon** (`charon-systemd`, from the `strongswan` / `charon-systemd`
   packages) with the **vici** plugin, which Debian loads by default.
-- Access to its socket, `/run/charon.vici`. charon recreates it owned by
-  `root:root` on every start and the vici plugin has no option to change that,
-  so a drop-in on the service is the reliable way to open it to a group the user
-  is in, e.g. `netdev`:
+- Access to its socket, `${piddir}/charon.vici`: the plugin looks for
+  `/run/strongswan/charon.vici` (Debian since strongSwan 6.2), then
+  `/run/charon.vici`. charon creates the socket mode `0660`, owned by the group
+  named in `charon.group`, `root` by default. Set it to a group the user is in,
+  e.g. `netdev`:
+
+  ```ini
+  # /etc/strongswan.d/vici-group.conf
+  charon-systemd {
+      group = netdev
+  }
+  ```
+
+  Handing the socket to that group needs `CAP_CHOWN`, which Debian's hardened
+  unit leaves out of its bounding set since strongSwan 6.2:
 
   ```ini
   # /etc/systemd/system/strongswan.service.d/vici-group.conf
   [Service]
-  ExecStartPost=/bin/chgrp netdev /run/charon.vici
-  ExecStartPost=/bin/chmod 0660 /run/charon.vici
+  CapabilityBoundingSet=CAP_CHOWN
   ```
+
+  charon then also runs with that group as its primary group.
 
   Anyone who can open this socket controls charon entirely — loading
   connections and keys included — so only hand it to a group you'd trust with

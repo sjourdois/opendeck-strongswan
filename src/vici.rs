@@ -6,21 +6,31 @@
 //! A Unix socket connect costs next to nothing.
 
 use std::collections::HashMap;
+use std::path::Path;
 
 use futures_util::{TryStreamExt, pin_mut};
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
 
-/// charon's VICI socket, recreated `root:root` on every start: the user needs a
-/// service drop-in that hands it to one of their groups (see the README).
-pub const SOCKET: &str = "/run/charon.vici";
+/// Where charon may serve VICI: `${piddir}/charon.vici`, and the piddir depends on
+/// how strongSwan was built. Opening it takes `charon.group` set to one of the
+/// user's groups (see the README).
+const SOCKETS: [&str; 2] = ["/run/strongswan/charon.vici", "/run/charon.vici"];
+
+/// The first candidate socket present, else the first candidate.
+pub fn socket() -> &'static str {
+	SOCKETS
+		.into_iter()
+		.find(|path| Path::new(path).exists())
+		.unwrap_or(SOCKETS[0])
+}
 
 /// How long a clean `terminate` may wait for the peer's DELETE response before
 /// the SA is torn down without it.
 const TERMINATE_TIMEOUT_MS: i64 = 5_000;
 
 pub async fn connect() -> Result<rsvici::Client, rsvici::Error> {
-	Ok(rsvici::unix::connect(SOCKET).await?)
+	Ok(rsvici::unix::connect(socket()).await?)
 }
 
 /// Where a connection stands, from the SAs charon holds for it.

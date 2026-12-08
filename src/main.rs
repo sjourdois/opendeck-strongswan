@@ -99,7 +99,7 @@ async fn status() {
 	let mut client = match vici::connect().await {
 		Ok(client) => client,
 		Err(error) => {
-			eprintln!("{}: {error}", vici::SOCKET);
+			eprintln!("{}: {error}", vici::socket());
 			std::process::exit(1);
 		}
 	};

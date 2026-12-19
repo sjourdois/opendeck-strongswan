@@ -17,12 +17,14 @@ use serde::{Deserialize, Serialize};
 /// user's groups (see the README).
 const SOCKETS: [&str; 2] = ["/run/strongswan/charon.vici", "/run/charon.vici"];
 
-/// The first candidate socket present, else the first candidate.
-pub fn socket() -> &'static str {
-	SOCKETS
-		.into_iter()
-		.find(|path| Path::new(path).exists())
-		.unwrap_or(SOCKETS[0])
+/// The first candidate socket present.
+fn socket() -> Option<&'static str> {
+	SOCKETS.into_iter().find(|path| Path::new(path).exists())
+}
+
+/// The socket a connect goes to, or every candidate when none is present.
+pub fn location() -> String {
+	socket().map_or_else(|| SOCKETS.join(" or "), str::to_owned)
 }
 
 /// How long a clean `terminate` may wait for the peer's DELETE response before
@@ -30,7 +32,7 @@ pub fn socket() -> &'static str {
 const TERMINATE_TIMEOUT_MS: i64 = 5_000;
 
 pub async fn connect() -> Result<rsvici::Client, rsvici::Error> {
-	Ok(rsvici::unix::connect(socket()).await?)
+	Ok(rsvici::unix::connect(socket().unwrap_or(SOCKETS[0])).await?)
 }
 
 /// Where a connection stands, from the SAs charon holds for it.

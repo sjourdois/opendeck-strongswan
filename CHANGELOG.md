@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- When charon's socket is found at neither of its two paths, `--status` and the
+  plugin log name both instead of the first one only.
+
 ## [0.1.0]
 
 ### Added

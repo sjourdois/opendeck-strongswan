@@ -197,7 +197,9 @@ pub async fn monitor(vpn: Vpn) {
 	loop {
 		match session(&vpn, &mut lost).await {
 			Ok(()) => log::warn!("charon closed the VICI connection"),
-			Err(error) if !lost => log::warn!("charon unreachable on {}: {error}", vici::socket()),
+			Err(error) if !lost => {
+				log::warn!("charon unreachable on {}: {error}", vici::location())
+			}
 			Err(_) => {}
 		}
 		lost = true;

@@ -246,7 +246,7 @@ mod tests {
 			uniqueid: "7",
 			version: "2",
 			state,
-			local_vips: vec!["10.8.0.12"],
+			local_vips: vec!["198.51.100.12"],
 			tasks_active: vec![],
 			child_sas: children
 				.iter()
@@ -257,7 +257,7 @@ mod tests {
 							name: "work1",
 							state,
 							mode: "TUNNEL",
-							local_ts: vec!["10.8.0.12/32"],
+							local_ts: vec!["198.51.100.12/32"],
 							remote_ts: vec!["0.0.0.0/0", "::/0"],
 						},
 					)

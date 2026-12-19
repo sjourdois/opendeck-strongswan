@@ -52,7 +52,7 @@ async fn main() -> OpenActionResult<()> {
 	}
 
 	// Logs go to stdout, which OpenDeck redirects into the plugin log file
-	// (~/.config/opendeck/logs/plugins/<uuid>.log). UTC, to the millisecond.
+	// (~/.local/share/opendeck/logs/plugins/<uuid>.log). UTC, to the millisecond.
 	{
 		use simplelog::*;
 		let config = ConfigBuilder::new()

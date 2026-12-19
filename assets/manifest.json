@@ -2,7 +2,7 @@
 	"Name": "strongSwan VPN",
 	"Description": "Connect and disconnect strongSwan (swanctl) VPN connections from OpenDeck, over charon's VICI socket.",
 	"Author": "Stephane Jourdois",
-	"Version": "0.1.0",
+	"Version": "0.1.1",
 	"CodePaths": {
 		"x86_64-unknown-linux-gnu": "x86_64-unknown-linux-gnu/bin/opendeck-strongswan",
 		"aarch64-unknown-linux-gnu": "aarch64-unknown-linux-gnu/bin/opendeck-strongswan"

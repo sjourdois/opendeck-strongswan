@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.1]
+
 ### Fixed
 
 - Run by hand, `--help` (or any argument but `--status`) prints the usage
@@ -28,5 +30,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   settings, where connecting one first disconnects the other.
 - `--status` prints the connections and their state as the plugin sees them.
 
-[Unreleased]: https://github.com/sjourdois/opendeck-strongswan/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/sjourdois/opendeck-strongswan/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/sjourdois/opendeck-strongswan/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/sjourdois/opendeck-strongswan/releases/tag/v0.1.0

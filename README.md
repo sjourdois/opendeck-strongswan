@@ -93,7 +93,7 @@ picked up again on its own.
 
 `opendeck-strongswan --status` prints what the plugin sees — each loaded
 connection and its state — which is the quickest way to check the socket is
-readable.
+readable. `opendeck-strongswan --help` lists these options.
 
 ## Install
 

@@ -44,11 +44,31 @@ impl GlobalEventHandler for Global {
 	}
 }
 
+const USAGE: &str = "\
+opendeck-strongswan: strongSwan VPN plugin for OpenDeck, which launches it.
+
+Usage:
+  opendeck-strongswan --status   print the connections and their state as the plugin sees them
+  opendeck-strongswan --help     print this help
+";
+
 #[tokio::main]
 async fn main() -> OpenActionResult<()> {
-	if std::env::args().nth(1).as_deref() == Some("--status") {
-		status().await;
-		return Ok(());
+	let args: Vec<String> = std::env::args().collect();
+	match args.get(1).map(String::as_str) {
+		Some("--status") => {
+			status().await;
+			return Ok(());
+		}
+		Some("-h" | "--help") => {
+			print!("{USAGE}");
+			return Ok(());
+		}
+		_ if !args.iter().any(|arg| arg == "-port") => {
+			eprint!("{USAGE}");
+			std::process::exit(2);
+		}
+		_ => {}
 	}
 
 	// Logs go to stdout, which OpenDeck redirects into the plugin log file
@@ -91,7 +111,7 @@ async fn main() -> OpenActionResult<()> {
 		});
 	}
 
-	run(std::env::args().collect()).await
+	run(args).await
 }
 
 /// Print the connections and SAs charon reports, the way the keys read them.

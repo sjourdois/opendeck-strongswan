@@ -8,6 +8,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Run by hand, `--help` (or any argument but `--status`) prints the usage
+  instead of panicking.
 - When charon's socket is found at neither of its two paths, `--status` and the
   plugin log name both instead of the first one only.
 

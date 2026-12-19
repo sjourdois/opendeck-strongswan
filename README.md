@@ -61,60 +61,65 @@ picked up again on its own.
 
 ## Requirements
 
-- A running **charon** (`charon-systemd`, from the `strongswan` / `charon-systemd`
-  packages) with the **vici** plugin, which Debian loads by default.
-- Access to its socket, `${piddir}/charon.vici`: the plugin looks for
-  `/run/strongswan/charon.vici` (Debian since strongSwan 6.2), then
-  `/run/charon.vici`. charon creates the socket mode `0660`, owned by the group
-  named in `charon.group`, `root` by default. Set it to a group the user is in,
-  e.g. `netdev`:
-
-  ```ini
-  # /etc/strongswan.d/vici-group.conf
-  charon-systemd {
-      group = netdev
-  }
-  ```
-
-  Handing the socket to that group needs `CAP_CHOWN`, which Debian's hardened
-  unit leaves out of its bounding set since strongSwan 6.2:
-
-  ```ini
-  # /etc/systemd/system/strongswan.service.d/vici-group.conf
-  [Service]
-  CapabilityBoundingSet=CAP_CHOWN
-  ```
-
-  charon then also runs with that group as its primary group.
-
-  Anyone who can open this socket controls charon entirely — loading
-  connections and keys included — so only hand it to a group you'd trust with
-  that.
-
-`opendeck-strongswan --status` prints what the plugin sees — each loaded
-connection and its state — which is the quickest way to check the socket is
-readable. `opendeck-strongswan --help` lists these options.
+A running **charon** (`charon-systemd`, from the `strongswan` / `charon-systemd`
+packages) with the **vici** plugin, which Debian loads by default.
 
 ## Install
 
+Check the [requirements](#requirements) first, then follow the three steps.
+
+### 1. Install the plugin
+
 The plugin is not in OpenDeck's plugin store yet. Unzip a release's
 `fr.jourdois.strongswan.sdPlugin.zip` into `~/.config/opendeck/plugins/` and
-restart OpenDeck, or build it yourself:
+restart OpenDeck, or build it yourself (see [Build from source](#build-from-source)).
 
-1. Build the binary (see below).
-2. Assemble the plugin directory `fr.jourdois.strongswan.sdPlugin/`:
-   ```
-   fr.jourdois.strongswan.sdPlugin/
-   ├── manifest.json            (from assets/)
-   ├── icons/                   (from assets/)
-   ├── propertyInspector/       (from assets/)
-   └── <target-triple>/bin/opendeck-strongswan
-   ```
-   Everything but the binary is the contents of `assets/`, copied as-is.
-3. Copy that directory into `~/.config/opendeck/plugins/` and restart OpenDeck.
+### 2. Give the plugin access to charon
 
-`deno run -A build.ts ~/.config/opendeck/plugins/fr.jourdois.strongswan.sdPlugin x86_64-unknown-linux-gnu`
-does steps 1–3 but the restart in one go.
+The plugin drives charon over its VICI socket, `${piddir}/charon.vici`: it
+looks for `/run/strongswan/charon.vici` (Debian since strongSwan 6.2), then
+`/run/charon.vici`. charon creates the socket mode `0660`, owned by the group
+named in `charon.group`, `root` by default. Set it to a group the user is in,
+e.g. `netdev`:
+
+```ini
+# /etc/strongswan.d/vici-group.conf
+charon-systemd {
+    group = netdev
+}
+```
+
+Handing the socket to that group needs `CAP_CHOWN`, which Debian's hardened
+unit leaves out of its bounding set since strongSwan 6.2:
+
+```ini
+# /etc/systemd/system/strongswan.service.d/vici-group.conf
+[Service]
+CapabilityBoundingSet=CAP_CHOWN
+```
+
+Then reload systemd and restart strongSwan, which drops the connections that
+are up:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart strongswan
+```
+
+charon then also runs with that group as its primary group.
+
+Anyone who can open this socket controls charon entirely — loading
+connections and keys included — so only hand it to a group you'd trust with
+that.
+
+### 3. Check the access
+
+```bash
+~/.config/opendeck/plugins/fr.jourdois.strongswan.sdPlugin/x86_64-unknown-linux-gnu/bin/opendeck-strongswan --status
+```
+
+prints what the plugin sees — each loaded connection and its state — or the
+socket it could not open and why. `--help` lists these options.
 
 ## Build from source
 
@@ -123,6 +128,22 @@ cargo build --release      # -> target/release/opendeck-strongswan
 ```
 
 No system library is needed: VICI is spoken natively.
+
+To install your build:
+
+1. Assemble the plugin directory `fr.jourdois.strongswan.sdPlugin/`:
+   ```
+   fr.jourdois.strongswan.sdPlugin/
+   ├── manifest.json            (from assets/)
+   ├── icons/                   (from assets/)
+   ├── propertyInspector/       (from assets/)
+   └── <target-triple>/bin/opendeck-strongswan
+   ```
+   Everything but the binary is the contents of `assets/`, copied as-is.
+2. Copy that directory into `~/.config/opendeck/plugins/` and restart OpenDeck.
+
+`deno run -A build.ts ~/.config/opendeck/plugins/fr.jourdois.strongswan.sdPlugin x86_64-unknown-linux-gnu`
+builds the binary and does steps 1–2 but the restart in one go.
 
 CI builds the release `.sdPlugin` bundle (x86_64 + aarch64 Linux) — see
 `.github/workflows/release.yml`. Pushing a `v*` tag attaches the zipped bundle

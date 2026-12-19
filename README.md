@@ -126,7 +126,7 @@ No system library is needed: VICI is spoken natively.
 
 CI builds the release `.sdPlugin` bundle (x86_64 + aarch64 Linux) — see
 `.github/workflows/release.yml`. Pushing a `v*` tag attaches the zipped bundle
-to the GitHub release; `.github/workflows/ci.yml` runs fmt + clippy + build on
+to the GitHub release; `.github/workflows/ci.yml` runs fmt + clippy + build + tests on
 every push.
 
 ## License

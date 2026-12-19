@@ -97,7 +97,9 @@ readable.
 
 ## Install
 
-**Manual install** (until published to the OpenDeck plugin store):
+The plugin is not in OpenDeck's plugin store yet. Unzip a release's
+`fr.jourdois.strongswan.sdPlugin.zip` into `~/.config/opendeck/plugins/` and
+restart OpenDeck, or build it yourself:
 
 1. Build the binary (see below).
 2. Assemble the plugin directory `fr.jourdois.strongswan.sdPlugin/`:
